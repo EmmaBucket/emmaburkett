@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only files from this site may load: no outside scripts, no forms, no trackers. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Emma Burkett</title>
+<meta name="description" content="Projects by Emma Burkett: kelp and ocean heat in the Santa Barbara Channel, an eye-tracking reader, gorilla detection, and statistics on aging and work.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="dark light">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="preload" href="assets/fonts/portfolio-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+
+<header class="side">
+  <picture><source media="(max-width:600px)" srcset="assets/channel-small.webp"><source media="(min-width:961px)" srcset="assets/channel-side.webp"><img src="assets/channel.webp" width="2400" height="1000" alt=""></picture>
+  <div class="who"><h1>Emma Burkett</h1><p>Data science student at California State University Channel Islands.</p></div>
+  <nav aria-label="Main">
+    <p>Projects</p>
+    <a href="#kelp">Kelp and ocean heat</a>
+    <a href="#reading">Adaptive Reading</a>
+    <a href="#gorillas">Gorilla proximity</a>
+    <a href="#walking">Work, aging and walking</a>
+    <p>About me</p>
+    <a href="#education">Education</a>
+    <a href="#ai">How I use AI</a>
+  </nav>
+  <div class="out"><a href="https://www.linkedin.com/in/emma-m-burkett/" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/EmmaBucket" rel="noopener noreferrer">GitHub</a><a href="resume.pdf" rel="nofollow">Resume</a><button type="button" id="theme" hidden>Dark mode</button></div>
+</header>
+
+<main>
+<section class="band hello" aria-labelledby="hello-title"><div class="wrap">
+  <div class="pitch">
+    <div><h2 id="hello-title"><span>Psychology taught me to ask why.</span> <span>Data helps me find out.</span></h2><p class="ask">Let’s talk.</p></div>
+    <p class="act"><a href="https://www.linkedin.com/in/emma-m-burkett/" rel="noopener noreferrer">Let’s connect on LinkedIn</a></p>
+  </div>
+  <div class="facts">
+    <p><b>Open to</b> Analytics, machine learning, forecasting, computer vision, research and anything else with data</p>
+    <p><b>When</b> Around my spring classes, or full-time starting June 2027</p>
+    <p><b>Skills</b> Python, R, SQL, machine learning, forecasting, statistics, computer vision, maps and satellite data</p>
+    <p><b>Languages</b> English (fluent)<br>Flemish (native)</p>
+  </div>
+</div></section>
+<section id="kelp" class="wrap" aria-labelledby="kelp-title">
+  <div class="intro">
+    <h2 id="kelp-title">Kelp and ocean heat</h2>
+    <p class="tools"><b>Tools</b> Python, SQL, DuckDB, rasterio, statsmodels, scikit-learn</p>
+    <div class="lede">
+      <p class="ask">Are physical oceanographic conditions associated with kelp biomass in Ventura County, California?</p>
+      <p>A classmate and I looked for what could explain the health of the ocean off Santa Barbara and Ventura counties, and how to forecast it. Drag the slider to see each season.</p>
+    </div>
+  </div>
+
+  <div class="viewer" id="viewer" hidden>
+    <figure class="map">
+      <canvas id="map" role="img" aria-label="Map of the Santa Barbara Channel showing water temperature and kelp"></canvas>
+      <span class="pl sb">Santa Barbara</span>
+      <span class="pl ve">Ventura</span>
+      <span class="pl mi">San Miguel</span>
+      <span class="pl ro">Santa Rosa</span>
+      <span class="pl cr">Santa Cruz</span>
+      <span class="pl an">Anacapa</span>
+      <div id="mapTip" class="tip" hidden></div>
+    </figure>
+
+    <div class="panel">
+      <p class="when" id="when"></p>
+      <dl>
+        <div><dt><i class="dot heat" id="heatDot"></i>Water near the kelp</dt><dd id="temp"></dd><dd class="note" id="tempNote"></dd></div>
+        <div><dt><i class="dot kelp"></i>Kelp canopy</dt><dd id="area"></dd><dd class="note" id="areaNote"></dd></div>
+      </dl>
+      <fieldset>
+        <legend>Order</legend>
+        <label><input type="radio" name="order" value="date" checked><span>By date</span></label>
+        <label><input type="radio" name="order" value="heat"><span>Coolest to warmest</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Season</legend>
+        <label><input type="radio" name="season" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="season" value="0"><span>Winter</span></label>
+        <label><input type="radio" name="season" value="1"><span>Spring</span></label>
+        <label><input type="radio" name="season" value="2"><span>Summer</span></label>
+        <label><input type="radio" name="season" value="3"><span>Fall</span></label>
+      </fieldset>
+    </div>
+
+    <div class="track">
+      <div class="trackhead">
+        <button type="button" class="play" id="play">Play</button>
+        <p id="trackTitle"></p>
+      </div>
+      <div class="chart"><svg id="bars" aria-hidden="true"></svg><div id="tip" class="tip" hidden></div></div>
+      <input type="range" id="slider" min="0" max="73" step="1" value="0" aria-label="Season shown on the map">
+      <div class="key">
+        <span>Water temperature</span>
+        <canvas id="ramp" width="200" height="10" aria-hidden="true"></canvas>
+        <span class="ticks"><i>11</i><i>16</i><i>21 °C</i><i>52</i><i>61</i><i>70 °F</i></span>
+        <span class="why">Above about 16 °C (61 °F), water carries too little nitrate for giant kelp to grow at full speed.</span>
+      </div>
+    </div>
+  </div>
+  <noscript><img class="still" loading="lazy" src="assets/kelp.gif" width="640" height="371" alt="Animated map of kelp canopy and water temperature in the Santa Barbara Channel, 2008 to 2026"></noscript>
+
+  <div class="mine">
+    <div><p class="big">18% less error</p><h3>My part: the best model</h3><p>Ordinary least squares beat our ridge and random forest models. It uses the time of year and the season before. Splitting the mainland from the Channel Islands cut its error from 63.3 to 51.9 (RMSE).</p></div>
+    <div><p class="big">45 minutes to seconds</p><h3>My part: the database</h3><p>I moved our CSV files into a DuckDB database and ran the summaries there. Processing used to take 15–45 minutes.</p></div>
+  </div>
+
+  <div class="found two">
+    <div>
+      <h3>Heat shows up most in fall</h3>
+      <p>The six warmest falls averaged 61 hectares of kelp. The six coolest averaged 282. In spring there was almost no link.</p>
+      <button type="button" id="showFall" hidden>Show falls, coolest to warmest</button>
+    </div>
+    <div>
+      <h3>The canopy is less than half its old size</h3>
+      <p>It averaged 463 hectares from 2008 to 2013, before the marine heatwave, and 214 from 2017 to 2026.</p>
+    </div>
+  </div>
+  <p class="small">This does not prove heat is the only cause. Waves, nutrients and grazing matter too. Kelp dots are drawn larger than the real beds, and the shading on the water is the real sea floor. <a href="https://github.com/EmmaBucket/398_ocean" rel="noopener noreferrer">Code and full write-up on GitHub</a>.</p>
+  <details class="more"><summary>The data we used, and why</summary>
+  <dl class="sets">
+    <div><dt>Kelp canopy</dt><dd>What we wanted to explain: how much kelp there is each quarter.</dd><dd class="from"><a href="https://doi.org/10.6073/pasta/8d67f78530eadd77aefd85e66f5643de" rel="noopener noreferrer">SBC LTER, Landsat satellites</a></dd></div>
+    <div><dt>Sea surface temperature</dt><dd>How warm the water is each day.</dd><dd class="from"><a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.html" rel="noopener noreferrer">NASA JPL, MUR</a></dd></div>
+    <div><dt>Pacific Decadal Oscillation</dt><dd>Slow swings in the Pacific climate.</dd><dd class="from"><a href="https://www.ncei.noaa.gov/access/monitoring/pdo/" rel="noopener noreferrer">NOAA NCEI</a></dd></div>
+    <div><dt>Upwelling index (CUTI)</dt><dd>How much deep water rises along the coast.</dd><dd class="from"><a href="https://oceanview.pfeg.noaa.gov/erddap/griddap/erdCUTIdaily.html" rel="noopener noreferrer">NOAA Fisheries</a></dd></div>
+    <div><dt>Water clarity (KdPAR)</dt><dd>How cloudy the water is, which limits light.</dd><dd class="from"><a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisVHNSQkdparMonthly.html" rel="noopener noreferrer">NOAA CoastWatch</a></dd></div>
+    <div><dt>Wave height</dt><dd>A sign of ocean storms.</dd><dd class="from"><a href="https://www.ndbc.noaa.gov/station_page.php?station=46054" rel="noopener noreferrer">NOAA buoy 46054</a></dd></div>
+    <div><dt>Rainfall</dt><dd>Fresh water that runs off the land.</dd><dd class="from"><a href="https://www.ncei.noaa.gov/cdo-web/search" rel="noopener noreferrer">NOAA, GHCN-Daily</a></dd></div>
+    <div><dt>Chlorophyll</dt><dd>Algae blooms, which we expected to follow farm runoff.</dd><dd class="from"><a href="https://coastwatch.noaa.gov/erddap/griddap/noaacwNPPN20S3ASCIDINEOF2kmDaily.html" rel="noopener noreferrer">NOAA CoastWatch</a></dd></div>
+    <div><dt>Salinity</dt><dd>Where fresh water mixes with the ocean.</dd><dd class="from"><a href="https://doi.org/10.1175/JTECH-D-15-0252.1" rel="noopener noreferrer">Scripps underwater glider, Line 80</a></dd></div>
+    <div><dt>Reef surveys</dt><dd>Kelp and the purple urchins that eat it, at five reefs.</dd><dd class="from"><a href="https://doi.org/10.6073/pasta/ec39d4b993d15f127e4ab050705fed2e" rel="noopener noreferrer">SBC LTER</a></dd></div>
+    <div><dt>Elevation and sea floor</dt><dd>Separates the islands from the mainland.</dd><dd class="from"><a href="https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer" rel="noopener noreferrer">NOAA NCEI</a></dd></div>
+  </dl>
+  <p class="small">Not every dataset went into the final model.</p></details>
+  <details class="more" id="tableBox" hidden><summary>See the numbers as a table</summary><div class="scroll"><table><thead><tr><th>Season</th><th>Water °C</th><th>Water °F</th><th>Kelp, hectares</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+
+<section id="reading" class="band" aria-labelledby="reading-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="reading-title">Adaptive Reading</h2>
+      <p class="tools"><b>Tools</b> Python, MediaPipe, OpenCV, scikit-learn, SQLite</p>
+      <p class="lede">My webcam tool opens a page in Google Chrome, follows where someone is reading and reshapes the text to help. It can also read aloud, in a Siri voice or another Mac voice.</p>
+    </div>
+
+    <p class="from"><b>My own reading.</b> This replays me in August 2026, on a study guide I made for <a href="https://www.statlearning.com/" rel="noopener noreferrer">An Introduction to Statistical Learning</a> (James et al.). A webcam can tell how far down the page I was, but not which word, so the circle moves along the lines at the pace I read. Tap any word to see its score.</p>
+    <div class="viewer" id="reader" hidden>
+      <div class="page" id="page">
+        <div id="story"></div>
+        <svg id="eyes" aria-hidden="true"></svg>
+      </div>
+      <div class="panel">
+        <p class="when" id="rWord"></p>
+        <p class="note" id="rFrom"></p>
+        <dl>
+          <div><dt>Predicted difficulty, 0 to 1</dt><dd id="rHard"></dd><dd class="note" id="rHardNote"></dd></div>
+          <div><dt>Around line</dt><dd id="rLine"></dd><dd class="note">of 14 on my screen, give or take 3</dd></div>
+          <div><dt>Time</dt><dd id="rTime"></dd><dd class="note">of 0:26</dd></div>
+        </dl>
+        <fieldset>
+          <legend>Page style</legend>
+          <label><input type="radio" name="mode" value="plain"><span>Plain</span></label>
+          <label><input type="radio" name="mode" value="comfort" checked><span>Comfort</span></label>
+          <label><input type="radio" name="mode" value="focus"><span>Focus</span></label>
+          <label><input type="radio" name="mode" value="skim"><span>Skim</span></label>
+          <p class="note" id="rMode"></p>
+        </fieldset>
+      </div>
+      <div class="track">
+        <div class="trackhead">
+          <button type="button" class="play" id="rPlay">Play</button>
+          <p>My path down the page. The dots are the raw webcam points.</p>
+        </div>
+        <div class="chart short"><svg id="rBars" aria-hidden="true"></svg><div id="rTip" class="tip" hidden></div></div>
+        <input type="range" id="rSlider" min="0" max="51" step="1" value="0" aria-label="Time in my reading">
+      </div>
+    </div>
+
+    <div class="found four">
+      <div>
+        <h3>Trained on a public study</h3>
+        <p>My model learned from <a href="https://expsy.ugent.be/downloads/geco/" rel="noopener noreferrer">GECO</a>, a lab study that tracked people’s eyes as they read a novel. Long, rare words held their eyes longer. It scored an AUC of 0.75 to 0.80 on GECO readers it had not trained on.</p>
+      </div>
+      <div>
+        <h3>Tested only on me so far</h3>
+        <p>I have only tried the webcam tool on my own reading. I do not know yet how well it works for other people.</p>
+      </div>
+      <div>
+        <h3>What my webcam tool measures</h3>
+        <p>Where the eyes point, blinks, leaning in and frowning. The numbers stay on the reader’s computer, and no video is kept. It asks how the reader feels first, so blink rate can help estimate focus.</p>
+      </div>
+      <div>
+        <h3>What it changes</h3>
+        <p>The hardest 12% of words get more space and weight. If attention falls well below the reader’s normal, the other paragraphs dim.</p>
+        <p>Next, I want it to guess how a reader feels from their feedback, and change the text as they read.</p>
+      </div>
+    </div>
+    <p class="small">Nothing you do here is recorded or sent. <a href="https://github.com/EmmaBucket/mlclass" rel="noopener noreferrer">Code and full write-up on GitHub</a>.</p>
+    <details class="more"><summary>How I made the replay</summary><p class="small">It shows 26 seconds of my own reading. The line is the closest path that only moves forward. Half of the webcam’s points sit within 0.7 lines of it, and the farthest is 5 lines away. The webcam was off by 93 pixels on average, and my lines were 35 pixels apart. The word scores come from a formula trained on the GECO study (Cop et al., 2017).</p></details>
+  </div>
+</section>
+
+<section id="gorillas" class="wrap" aria-labelledby="gorillas-title">
+  <div class="intro">
+    <h2 id="gorillas-title">Gorilla proximity</h2>
+    <p class="tools"><b>Tools</b> Python, PyTorch, OWLv2, YOLO, ViTPose, Hugging Face</p>
+    <div class="lede">
+      <p class="ask">How much distance do gorillas keep from one another?</p>
+      <p><b class="status">In progress</b> My capstone for spring 2027 measures it from video. The first step is finding every gorilla.</p>
+    </div>
+  </div>
+  <figure id="gorillaBox">
+      <div class="clip"><picture><source media="(max-width:600px)" srcset="assets/gorillas/16-small.webp"><img id="gorillaPic" src="assets/gorillas/16.webp" width="820" height="273" loading="lazy" alt="Gorillas on a forest floor, filmed by a wildlife camera"></picture><canvas id="gorillaMap" aria-hidden="true"></canvas></div>
+      <div id="gorillaTools" hidden>
+        <div class="trackhead">
+          <button type="button" class="play" id="gPlay">Play</button>
+          <p id="gSays" class="says"></p>
+        </div>
+        <p class="note">Shown on purpose at about two pictures a second, so you can check every box.</p>
+        <div class="picks">
+        <fieldset>
+          <legend>Clip</legend>
+          <label><input type="radio" name="clip" value="0" checked><span>Everyday clip</span></label>
+          <label><input type="radio" name="clip" value="1"><span>A gorilla people missed</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Boxes found by</legend>
+          <label><input type="radio" name="model" value="owl" checked><span>OWLv2</span></label>
+          <label><input type="radio" name="model" value="before"><span>YOLO before training</span></label>
+          <label><input type="radio" name="model" value="after"><span>YOLO after training</span></label>
+        </fieldset>
+        </div>
+        <div class="ticks2">
+        <label class="tick"><input type="checkbox" id="gHand" checked> Show the hand-drawn boxes (white, dashed)</label>
+        <label class="tick"><input type="checkbox" id="gPose" checked> Show the body pose from ViTPose (faded where it is unsure)</label>
+        </div>
+      </div>
+    </figure>
+  <h3 class="setshead">Project steps</h3>
+  <ol class="steps">
+    <li class="now"><i>In progress</i><b>Find</b> every gorilla</li>
+    <li><i>Early results below</i><b>Pose</b> mark each body’s joints</li>
+    <li><i>Up next</i><b>Identify</b> know a gorilla from earlier videos</li>
+    <li><i>Final goal</i><b>Measure</b> the distance between them</li>
+  </ol>
+  <div class="found">
+    <div>
+      <h3>Where the clips come from</h3>
+      <p><a href="https://huggingface.co/datasets/gorilla-watch/Gorilla-SPAC-MoT" rel="noopener noreferrer">Gorilla-SPAC-MoT on Hugging Face</a>, 25 forest camera videos where people drew boxes around the gorillas by hand. I check my models against those boxes.</p>
+    </div>
+    <div>
+      <h3>My boxes against theirs</h3>
+      <p>In the everyday clip, all three models find at least 98% of the hand-drawn boxes. Before training, YOLO called the gorillas bears.</p>
+    </div>
+    <div>
+      <h3>When people miss one</h3>
+      <p>In the second clip, nobody boxed a gorilla resting behind a big male for five pictures in a row. All three models found it.</p>
+    </div>
+  </div>
+  <h3 class="setshead">Model comparison</h3>
+  <div class="split even compare">
+    <div>
+      <h3>Finding gorillas, in the wild and at the zoo</h3>
+      <p>The wild is what matters, but it is dark and leafy. The zoo is a fresh test: a model that works in both has learned what a gorilla looks like, not only one forest.</p>
+      <p>So far, training helped at the zoo but not in the wild. YOLO is also faster, at 0.02 seconds a picture against 0.05 for OWLv2.</p>
+      <p><b>My likely choice is OWLv2.</b> It found 96% in the wild without any training from me, and its license (Apache 2.0) is more open than YOLO’s (AGPL-3.0).</p>
+    </div>
+    <div class="bars" role="img" aria-label="Gorillas found. Wild clips: OWLv2 96%, YOLO before training 99%, after training 98% and 96%. Zoo videos: YOLO before training 72%, after training 88% and 91%.">
+      <p class="barhead">Gorillas found in wild clips</p>
+      <p><span>OWLv2</span><i class="b96"></i><b>96%</b></p>
+      <p><span>YOLO before</span><i class="b99"></i><b>99%</b></p>
+      <p><span>YOLO after, run 1</span><i class="b98 on"></i><b>98%</b></p>
+      <p><span>YOLO after, run 2</span><i class="b96 on"></i><b>96%</b></p>
+      <p class="barhead">Gorillas found in zoo videos</p>
+      <p><span>YOLO before</span><i class="b72"></i><b>72%</b></p>
+      <p><span>YOLO after, run 1</span><i class="b88 on"></i><b>88%</b></p>
+      <p><span>YOLO after, run 2</span><i class="b91 on"></i><b>91%</b></p>
+    </div>
+  </div>
+  <div class="split even compare">
+    <div>
+      <h3>Placing the joints</h3>
+      <p>Pose models learned from people, so I marked the joints on 75 gorilla pictures by hand, trained two models on them, and scored each on videos it had not seen.</p>
+      <p>ViTPose did better, so it is the one drawn on the clips.</p>
+    </div>
+    <div class="bars" role="img" aria-label="Joints placed correctly out of 429. ViTPose before training 69%, after training 79%. YOLO pose before training 34%, after training 55%.">
+      <p class="barhead">Joints placed correctly</p>
+      <p><span>ViTPose before</span><i class="b69"></i><b>69%</b></p>
+      <p><span>ViTPose after</span><i class="b79 on"></i><b>79%</b></p>
+      <p><span>YOLO pose before</span><i class="b34"></i><b>34%</b></p>
+      <p><span>YOLO pose after</span><i class="b55 on"></i><b>55%</b></p>
+    </div>
+  </div>
+  <p class="small">These are early numbers. Video: Gorilla-SPAC-MoT by the Gorilla Watch project (Schall et al.), CC BY 4.0, cropped and brightened, with boxes added.</p>
+  <details class="more"><summary>How I counted</summary><p class="small">The trained YOLO learned the word “gorilla” from about 500 pictures and never saw these cameras. The wild scores use 1,178 hand-drawn boxes in three clips. The zoo scores use 422 boxes in two videos. OWLv2 drew them and they were checked by eye, so OWLv2 gets no zoo score. The pose scores use 429 visible joints, right when within 10% of the gorilla’s size. A second training run gave 79% and 54%. Camera locations are left out on purpose.</p></details>
+</section>
+
+<section id="walking" class="band" aria-labelledby="walking-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="walking-title">Work, aging and walking</h2>
+      <p class="tools"><b>Tools</b> R, tidyverse, logistic regression, NHANES survey data</p>
+      <div class="lede">
+        <p class="ask">Does a physically active job make walking harder after 65?</p>
+        <p>Exercise in your free time is good for you, but being active at work may not bring the same benefits. Researchers call this the <a href="https://doi.org/10.1186/s12966-026-01922-z" rel="noopener noreferrer">physical activity health paradox</a>. I looked at 1,139 people aged 65 and older, and tested whether the activity level of their longest job went with reporting any trouble walking.</p>
+      </div>
+    </div>
+
+    <div class="split even walk">
+      <div>
+        <h3>At first, active jobs look harder on the body</h3>
+        <p class="sub">Out of every 100 people, how many have trouble walking a quarter mile, by the job they held longest</p>
+        <div class="groups" id="groups">
+          <button type="button" data-g="Sedentary"><b>36</b><span>Sedentary</span></button>
+          <button type="button" data-g="Mixed"><b>38</b><span>Mixed</span></button>
+          <button type="button" data-g="Active"><b>46</b><span>Active</span></button>
+        </div>
+        <p class="jobs" id="jobs"></p>
+      </div>
+      <div>
+        <h3>In a fair comparison, the gap is not clear</h3>
+        <p class="sub">Odds of trouble walking compared with sedentary jobs, for otherwise similar people. The bands are 95% confidence intervals.</p>
+        <div class="chart odds"><svg id="odds" role="img" aria-label="Odds of trouble walking compared with sedentary jobs. Mixed jobs 1.05, 95% interval 0.75 to 1.47. Active jobs 1.23, 95% interval 0.89 to 1.70. Both intervals include 1, which means the same odds. Each step up in income 0.81, 95% interval 0.74 to 0.90."></svg></div>
+      </div>
+    </div>
+
+    <div class="formula">
+      <h3>The formula I used</h3>
+      <p class="terms"><b>Any trouble walking</b> <span>~ <b>job activity</b></span> <span>+ gender</span> <span>+ race and Hispanic origin</span> <span>+ education</span> <span>+ marital status</span> <span>+ family income</span> <span>+ hours of sleep</span></p>
+      <p class="small">This is a logistic regression in R. Job activity is what I tested. The other six are there to keep the comparison fair.</p>
+    </div>
+
+    <div class="found">
+      <div>
+        <h3>What I found</h3>
+        <p>I did not find clear evidence that the job itself made walking harder (p = 0.447). Income did stand out: more income went with less trouble.</p>
+      </div>
+      <div>
+        <h3>Why it matters</h3>
+        <p>Trouble walking a quarter mile <a href="https://doi.org/10.1007/s11606-010-1543-2" rel="noopener noreferrer">predicts later disability and earlier death</a>. If active work does not protect people, a hard job cannot replace exercise.</p>
+      </div>
+      <div>
+        <h3>What it cannot settle</h3>
+        <p>This is observational data, so it cannot show what causes what. I did not use the survey weights, so it describes these people, not everyone in the U.S. The survey also asks about exercise now, not over a lifetime.</p>
+      </div>
+    </div>
+    <p class="small">Data: <a href="https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2013" rel="noopener noreferrer">NHANES 2013–2014</a>, from the CDC.</p>
+    <details class="more"><summary>How I set up the study</summary><p class="small">I sorted the jobs into groups by their titles. People who use equipment to walk count as having trouble. One step up in income means one more times the poverty line.</p></details>
+  </div>
+</section>
+
+<section id="education" aria-labelledby="education-title"><div class="wrap">
+  <h2 id="education-title">Education</h2>
+  <div class="schools">
+    <div>
+      <h3>California State University Channel Islands</h3>
+      <p class="ask">BS in Data Science with a minor in Psychology</p>
+      <p>Expected graduation: May 2027</p>
+      <p class="gpa"><b>4.0</b> GPA</p>
+    </div>
+    <div>
+      <h3>Moorpark College</h3>
+      <p class="ask">Associate degrees in Behavioral Sciences and in Psychology</p>
+      <p>Completed before I transferred</p>
+      <p class="gpa"><b>4.0</b> GPA</p>
+    </div>
+  </div>
+  <div class="club">
+    <div>
+      <h3>Datasaurs, the student data science club</h3>
+      <p>I helped found the club on campus and built its website.</p>
+    </div>
+    <a href="https://parrot-sorted-84838746.figma.site" rel="noopener noreferrer">Visit the club website</a>
+  </div>
+  <h3 class="setshead">Classes and what I learned</h3>
+  <dl class="sets classes">
+    <div><dt>Machine Learning</dt><dd>Logistic regression, gradient boosting, neural networks, LSTM</dd></div>
+    <div><dt>Advanced Research Methods</dt><dd>Cross-validation, bootstrap, ridge and lasso, random forests, boosting and support vector machines, in Python</dd></div>
+    <div><dt>Statistical Computing</dt><dd>Regression in R, hypothesis tests, checking model assumptions, logistic and Poisson regression</dd></div>
+    <div><dt>Introduction to Data Management</dt><dd>SQL joins and summaries, and tables in third normal form. I have built both kinds of database: SQLite for records (OLTP) and DuckDB for analysis (OLAP)</dd></div>
+    <div><dt>Probability and Statistics</dt><dd>Simulation, Bayes’ rule, random variables, normal and joint distributions</dd></div>
+    <div><dt>Linear Algebra</dt><dd>Matrices, linear transformations, eigenvalues and eigenvectors, spectral decomposition</dd></div>
+    <div><dt>Calculus for Data Science</dt><dd>Derivatives, integrals, optimization and gradients, with MATLAB</dd></div>
+    <div><dt>Psychology minor</dt><dd>Learning, Cognition and Perception; Human Motivation; Clinical and Abnormal Psychology; Theories of Personality</dd></div>
+    <div><dt>Societal Issues in Computing</dt><dd>Ethics of computing</dd></div>
+    <div><dt>Behavioral science at Moorpark</dt><dd>Introduction to Psychology; Behavioral Neuroscience; Behavioral Research Methods; Developmental Psychology across the life span; Human Sexuality; Introduction to Sociology</dd></div>
+    <div><dt>Math at Moorpark</dt><dd>Introductory Statistics; Calculus with Analytic Geometry I</dd></div>
+    <div><dt>Science at Moorpark</dt><dd>The World Ocean; General Chemistry I; Introduction to Biology</dd></div>
+  </dl>
+</div></section>
+
+<section class="band"><div class="wrap">
+    <article id="ai">
+    <div class="intro">
+      <h2>How I use AI</h2>
+      <p class="tools"><b>Tools</b> Claude Code, Hugging Face models</p>
+      <p class="lede">Using AI well is a skill: knowing what to ask, and checking what comes back. I choose the methods and do my own analysis first. Then I use AI to test other versions and check that I have the best model. It also helps me fix code, and it helped build this site.</p>
+    </div>
+    <div class="found">
+      <div><h3>Comparing models</h3><p>For our kelp project I tried several supervised machine learning methods to predict how much kelp there would be: linear regression, random forest and ridge regression. A linear model that treats the two coasts separately did best.</p></div>
+      <div><h3>Checking a score</h3><p>My first reading model scored an AUC of 0.97, because its label was built from one of its own inputs. I replaced it with one that scores 0.75 to 0.80 on readers it had not trained on.</p></div>
+      <div><h3>Checking by eye</h3><p>In my gorilla videos I noticed a detector boxing a log as a gorilla. Once it was also told to look for fallen logs, it dropped that log in all 99 frames where it had appeared.</p></div>
+    </div>
+  </article>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p>Picture at the side: the Santa Barbara Channel and its sea floor, from the elevation data in our kelp project</p><p><a href="https://www.linkedin.com/in/emma-m-burkett/" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/EmmaBucket" rel="noopener noreferrer">GitHub</a></p></div></footer>
+
+<script src="assets/kelp-data.js"></script>
+<script src="assets/kelp.js"></script>
+<script src="assets/reading-data.js"></script>
+<script src="assets/reading.js"></script>
+<script src="assets/gorilla-boxes.js"></script>
+<script src="assets/gorillas.js"></script>
+<script src="assets/walking.js"></script>
+<script src="assets/side.js"></script>
+</body>
+</html>

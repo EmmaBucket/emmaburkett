@@ -1,0 +1,10 @@
+# Safety net: ignore everything, then allow only the website's own files.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/resume.pdf
+!/assets/
+!/tools/
+.DS_Store
+.env*
